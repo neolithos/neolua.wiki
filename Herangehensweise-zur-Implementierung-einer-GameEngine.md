@@ -1,17 +1,17 @@
 ## Frage
 
-Welches wäre deiner Meinung nach der beste Weg, NeoLua für das Skripten von NPC einzusetzen.
+Welches wäre deiner Meinung nach der beste Weg, NeoLua für das Skripten von NPC's einzusetzen.
 
 ## Problem
 
-NPC oder allgemein Objekte in Spielen werden immer wieder erzeugt und zerstört. Das eventuell zugehörige Script immer wieder neu zu kompilieren kann zu Performanceengpässen führen.
+NPC's oder allgemein Objekte in Spielen werden immer wieder erzeugt und zerstört. Das eventuell zugehörige Script wird dabei immer wieder neu kompiliert, ws zu Performanceengpässen führen kann.
 Dies ist auch nicht notwendig, da sich die Objekte in Klassen einteilen lassen und jede Klasse ihr eigenes Set an Scripten erhält.
 
 ## Lösung
 
 ### Erster Ansatz
 
-Jedes Script erhält für die gescripten Anteil eine LuaTable, die die Entsprechenden funktionen enthält. 
+Jedes Script erhält für die geskripten Anteil eine LuaTable, die die Entsprechenden funktionen enthält. 
 
 ```Lua
 local npc = {}
@@ -42,11 +42,11 @@ public class NPC
 ```
 
 Was ist Problematisch bei diesem Ansatz.
-* P1: Da alle Scripte innerhalb des globalen Environments kompiliert werden, kann es zu Problemen mit Globalen funktionen kommen und unvorhergesehenen verhalten.
-* P2: Jedesmal wenn ein NPC erzeugt wird, wird immer wieder das Script erneut übersetzt. Das ist Zeit.
-* P3: Das Mischen von Host- und Scriptcode bewirkt, dass Proxycode geschrieben werden. Das blählt das System auf.
+* P1: Da alle Scripte innerhalb des globalen Environments kompiliert werden, kann es zu Problemen mit globalen Funktionen/Variablen kommen und zu unvorhergesehenen verhalten führen.
+* P2: Jedesmal wenn ein NPC erzeugt wird, wird immer wieder das Skript erneut übersetzt. Das ist Zeit.
+* P3: Das Mischen von Host- und Scriptcode bewirkt, dass Proxycode geschrieben werden muss. Das blählt das System auf.
 
-### Erweiterung um P2 zu lösen
+### Verbesserung (P2)
 
 Das Rekompilieren verhintert man, indem man sich für die immer wiederkehrenden Skripte einen Cache baut, in dem die Scripte beim Laden oder auf Anfrage erzeugt werden. Bei Spielen sollte das wohl beim Laden passieren.
 
@@ -76,7 +76,7 @@ public class NPC
 ...
 }
 ```
-### Verbesserung für P1,P3
+### Verbesserung (P1,P3)
 
 Um das Zusammenspiel zwischen C# und Lua zu verbessern. Ist es am besten die Klasse von LuaTable abzuleiten. Dabei erhält man ein dynamisches Objekt, welches ein statisches Interface besitzt. Die Initialisierung der Lua-Welt erfolgt über den Chunk.
 
@@ -109,9 +109,9 @@ public class NPC : LuaTable
 }
 ```
 
-Dabei ist es notwendig das globale Environment mit dem Eigenen zu verbinden, sonst können in dem Script keine globalen Funktionen verwendet werden.
+Dabei ist es notwendig das globale Environment mit dem Eigenen zu verbinden, sonst können in dem Skript keine globalen Funktionen verwendet werden.
 
-Die Method Hit lässt sich nun ohne Umwege in beiden Welten verwenden.
+Die Methode Hit lässt sich nun ohne Umwege in beiden Welten verwenden.
 ```C#
 dynamic npc = ...;
 npc.Hit(bullet);
@@ -121,7 +121,7 @@ npc.Hit(bullet);
 npc.Hit(bullet);
 ```
 
-Desweiteren können Methoden und Eigenschaften getauscht werden.
+Desweiteren können Methoden und Eigenschaften zwischen den Welten getauscht werden.
 
 ```C#
 public class NPC : LuaTable
@@ -144,7 +144,8 @@ Im NPC-Skript sehen die Eigenschaften wie globale Variablen aus.
 Health = 100;
 ```
 
-Wird auf den NPC Zugriffen, verhält sich der Wert wie ein Member.
+Wird auf den NPC Zugriffen, verhält sich der Wert wie ein Member. Wie man sieht merkt der Host bzw. das Skript nicht den Unterschied zwischen den beiden Welten.
+
 ```C#
 npc.Health = 100;
 ```
