@@ -1,3 +1,7 @@
 # NeoLua Wiki
 
-...todo...
+## Best Practice
+
+In this section I will list all pages that are answering questions that were sent to me.
+
+* The best approach to implement NeoLua in a game engine (de)
